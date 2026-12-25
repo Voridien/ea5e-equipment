@@ -1,3 +1,4 @@
+import {statusFor} from "./specialisations.js";
 import {armor} from "./core.js";
 export const ID="ea5e-equipment";
 export const tiers={
@@ -65,7 +66,6 @@ export function report(a,items,sets=tiers,legacy=false){
  if(shields.length>1) warnings.push("Only the highest shield counts.");
  const block=Math.max(0,...shields.map(x=>Number(x.i.system.armor?.value??2)+(x.pool==="none"||x.attuned?x.magic:0)));
  const extra=armor({system:a.system,items:a.items.filter(i=>["class","subclass"].includes(i.type)).concat(shields.map(x=>x.i))},legacy);
- if(pieces.some(k=>slots[k])){extra.extra=0;extra.tag="None";}
  let points=0;
  for(const k of pieces){
    const x=slots[k];
@@ -77,6 +77,11 @@ export function report(a,items,sets=tiers,legacy=false){
    parts[k]=value*(k==="chest"?.5:.25);
    points+=parts[k];
  }
+ const specialisation=statusFor(a,counts,conflicts);
+ const guard=a.type==="character" && specialisation.active && specialisation.defence &&
+   ["Monk","Barbarian"].includes(extra.tag);
+ if(pieces.some(k=>slots[k]) && !guard){extra.extra=0;extra.tag="None";}
+ if(guard)extra.tag+=" · Iron Guard";
  const base=8+block+extra.skills.length+extra.extra;
  if(a.type==="npc"){
    const flat=Number(a.system.attributes?.ac?.value??a.system.attributes?.ac?.flat??base);
@@ -97,5 +102,6 @@ export function report(a,items,sets=tiers,legacy=false){
  }
  const usage=["standard","legendary"].map(pool=>items.filter(x=>x.pool===pool&&x.attuned).length);
  if(usage.some(n=>n>3))warnings.push("Attunement capacity exceeded.");
- return {...extra,block,points,counts,local,parts,slots,conflicts,effects,warnings,usage,total:base+Math.floor(points)};
+ return {...extra,specialisation,block,points,counts,local,parts,slots,conflicts,effects,warnings,usage,total:base+Math.floor(points)};
 }
+

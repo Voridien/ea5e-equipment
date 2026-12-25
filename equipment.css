@@ -56,3 +56,14 @@
 .ea-called label{display:flex;align-items:center;gap:10px}
 .ea-called select{flex:1}
 .ea-called small{display:block}
+
+
+.eq-app .eq-catalogue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:12px;min-height:0;overflow:auto;align-content:start;padding:2px 6px 10px 0}
+.eq-app .eq-catalogue article,.eq-app .eq-chosen{background:var(--et-panel,#192537);border:1px solid var(--et-edge,#415571);border-radius:var(--et-radius,10px);padding:14px}
+.eq-app .eq-catalogue article.highlight{border-color:var(--et-primary,#a2efea)}
+.eq-app .eq-catalogue h4{font-size:18px;font-weight:700;margin:6px 0}
+.eq-app .eq-catalogue b,.eq-app .eq-chosen summary{color:var(--et-primary,#a2efea)}
+.eq-app .eq-chosen{margin:10px 0;padding:8px}
+.eq-app .eq-chosen summary{cursor:pointer}
+.eq-app .eq-catalogue article>div{display:flex;flex-wrap:wrap;gap:6px}
+.eq-app .eq-catalogue [hidden]{display:none}

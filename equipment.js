@@ -1,3 +1,4 @@
+import {feats,change} from "./specialisations.js";
 import {registerAttacks} from "./attacks.js";
 import {place,customize} from "./art.js";
 import {ID,item,inventory,report,plan,accepts,labels,label,tiers,pieces,hands,flags} from "./model.js";
@@ -95,12 +96,73 @@ function doll(slots){
  <div>${row(["band","neck","clothes","gloves","right","belt"])}</div></div>
  <div class="eq-rings">${row([...repeat("ring",4),...repeat("misc",2)])}</div>`;
 }
+function chosen(s){
+ if(!s?.owned)return "";
+ const {owned:f,rank,active,defence}=s;
+ return `<details class="eq-chosen"><summary>${f.name}${rank===2?" II":""} · ${active?"Active":"Inactive"}</summary>
+ <small>${f.gear} · ${f.freq}</small>
+ ${f.key==="UUH"?"<p>Guard mode · "+(defence?"Unarmoured Defence":"Improved block")+"</p>":""}
+ ${f.rules.map(p=>"<p>"+p+"</p>").join("")}</details>`;
+}
+
+function browser(root,a,v,app){
+ const s=v.specialisation;
+ const cards=[...feats].sort((l,r)=>score(r)-score(l));
+ function score(f){return f===s.owned?2:f===s.match?1:0;}
+ root.innerHTML=`<header>${btn("back","← Equipment")}<strong>Armour specialisations</strong><span>${esc(a.name)}</span></header>
+ <div>One specialisation per character. Manage minor feat costs, level changes and limited uses manually. Changing gear suspends a mismatched feat.</div>
+ <header><input type="search" placeholder="Find a feat or armour type…" aria-label="Filter specialisations">
+ <span>${s.match?"Current fit · "+s.match.name:"Check armour training and slot conflicts"}</span>
+ <b>${s.owned?s.owned.name+(s.rank===2?" II":"")+" · "+(s.active?"Active":"Inactive"):"No feat purchased"}</b></header>
+ <div class="eq-catalogue">${cards.map(f=>{
+   const owns=s.owned===f, fits=s.match===f;
+   const buy=fits&&(!s.owned||(owns&&f.key==="HHH"&&s.rank===1));
+   return `<article data-key="${f.key}" class="${owns||fits?"highlight":""}">
+   <small>${f.gear}</small><h4>${f.name}${owns&&s.rank===2?" II":""}</h4>
+   <b>${f.freq}</b>${f.rules.map(p=>"<p>"+p+"</p>").join("")}
+   <div>${owns?btn("remove",s.rank===2?"Remove rank II":"Remove"):""}
+   ${owns&&f.key==="UUH"?btn("mode","Guard mode · "+(s.defence?"Unarmoured Defence":"Improved block")+" ⇄"):""}
+   ${buy?btn("buy",owns?"Buy rank II":"Buy · 1 minor feat"):!owns&&fits?"Remove current feat to buy":""}</div></article>`;
+ }).join("")}</div><small hidden>No matching feats.</small>`;
+ game.eaTheme?.paint(root,a);
+ const search=root.querySelector("input");
+ search.oninput=()=>{
+   let count=0;
+   for(const card of root.querySelectorAll("article")){
+     card.hidden=!card.textContent.toLowerCase().includes(search.value.trim().toLowerCase());
+     if(!card.hidden)count++;
+   }
+   root.lastElementChild.hidden=!!count;
+ };
+ root.onclick=async e=>{
+   const b=e.target.closest("button");
+   if(!b||app.busy)return;
+   const op=b.dataset.do;
+   if(op==="back"){app.browsing=false;return app.render();}
+   app.busy=true;
+   try{
+     const live=report(a,inventory(a),sets());
+     const next=change(a,live.specialisation,op,b.closest("article").dataset.key);
+     const patch={["flags."+ID+".specialisation"]:next};
+     if(!next){delete patch["flags."+ID+".specialisation"];patch["flags."+ID+".-=specialisation"]=null;}
+     if(!live.conflicts.length && (s.owned?.key==="UUH"||next?.key==="UUH")){
+       const preview={type:a.type,system:a.system,items:a.items,flags:{[ID]:{specialisation:next}}};
+       Object.assign(patch,acUpdate(a,report(preview,inventory(a),sets())));
+     }
+     await a.update(patch);
+   }catch(err){ui.notifications.error(err.message);}
+   finally{app.busy=false;app.render();}
+ };
+ return root;
+}
+
 function summary(r,npc){
  return `<div class="eq-score"><strong>${r.total}</strong><div>${npc?"Statblock AC":`Flat armour class<small>8 base · ${r.points} armour · ${r.block} shield<br>${r.skills.length} skills · ${r.extra} class</small>`}</div></div>
  <small>${r.skills.map(esc).join(" · ")}</small>
  <h4>Attunement</h4><div>Standard ◆ ${r.usage[0]}/3　<span>Legendary ◆ ${r.usage[1]}/3</span></div>
- <h4>Set bonuses</h4>${Object.entries(r.counts).filter(([,n])=>n).map(([k,n])=>`<b>${title(k)} ${n}/3</b>`).join(" · ")}
+ <h4>Set bonuses</h4>${npc?"":btn("browse","Browse armour feats")}<br>${Object.entries(r.counts).filter(([,n])=>n).map(([k,n])=>`<b>${title(k)} ${n}/3</b>`).join(" · ")}
  ${r.effects.map(t=>`<p>+ ${esc(t)}</p>`).join("")}
+ ${chosen(r.specialisation)}
  <h4>Local AC</h4>${Object.entries(r.local).map(([k,n])=>title(k)+" "+n).join(" · ")}
  ${r.warnings.map(w=>`<p class="warn">${esc(w)}</p>`).join("")}`;
 }
@@ -114,6 +176,7 @@ class Wardrobe extends foundry.applications.api.ApplicationV2{
   if(a.type==="npc")Object.assign(v.local,a.getFlag(ID,"local"));
   const root=document.createElement("section");
   root.className="eq-app";
+  if(this.browsing&&a.type==="character")return browser(root,a,v,this);
   const find=id=>items.find(x=>x.id===id);
   const q=k=>root.querySelector(k);
   root.innerHTML=`<header><strong>${esc(a.name)}</strong><span>Equipment</span>${game.user.isGM?btn("sets","Edit sets"):""}${btn("art","Artwork")}${btn("theme","Appearance")}${btn("refresh","Refresh")}${a.type==="character"?btn("sync","Apply AC & sync"):""}</header>
@@ -134,6 +197,7 @@ class Wardrobe extends foundry.applications.api.ApplicationV2{
     if(!x||!accepts(x,k)){preview.innerHTML="";return;}
     const after=plan(items,x,k),r=report(a,after,sets());
     const changes=[...r.effects.filter(t=>!v.effects.includes(t)).map(t=>"+ "+t),...v.effects.filter(t=>!r.effects.includes(t)).map(t=>"− "+t)];
+    if(v.specialisation?.active!==r.specialisation?.active)changes.push((r.specialisation.active?"+ ":"− ")+v.specialisation.owned.name);
     preview.innerHTML=`<strong>${esc(x.name)} · AC ${v.total} → ${r.total}</strong>${items.filter((y,i)=>y.equipped&&!after[i].equipped).map(y=>"Replaces "+esc(y.name)).concat(changes.map(esc),r.warnings.filter(w=>!v.warnings.includes(w)).map(esc)).join("<br>")}`;
   };
   const focus=x=>{
@@ -178,6 +242,7 @@ class Wardrobe extends foundry.applications.api.ApplicationV2{
       if(x&&accepts(x,slot)&&v.slots[slot]!==x)return equip(x,slot);
       return focus(v.slots[slot]);
     }
+    if(action==="browse"){this.browsing=true;return this.render();}
     if(action==="theme")return game.eaTheme.open(a);
     if(action==="art")return run(()=>customize(a,root));
     if(action==="view")return x.i.sheet.render(true);
@@ -283,3 +348,4 @@ async function checks(a){
  await game.settings.set(ID,"checks",cfg);
  if(npc)await a.setFlag(ID,"local",local);
 }
+

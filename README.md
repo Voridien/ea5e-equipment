@@ -1,4 +1,4 @@
-# EA5E Equipment Manager 0.2.1
+# EA5E Equipment Manager 0.3.0
 
 Install via Foundry Setup using [module.json](https://raw.githubusercontent.com/Voridien/ea5e-equipment/main/module.json). Back up your world before updating.
 
@@ -12,3 +12,9 @@ Open the shirt icon in token controls, Homebrew Menu → Equipment & AC, or game
 * Legendary links use separate flags. Standard links use Foundry attunement. Each pool allows three. Effects from third-party modules and the native sheet are not suppressed or automated by this tool.
 * Called shot is a manual companion. Select one target, use an attack roll, enter its total before the configured penalty and mark a natural miss or critical where needed. A public chat card and GM estimate follow. GM decides save, DC and duration. Configure edits world penalties and failed-save notes, plus individual NPC AC when opened on an NPC. NPC AC otherwise uses the statblock. The prototype uses four locations and assumes a humanoid profile.
 * Test with both original and current Foundry environments. Check inventory persistence after reload, mixed armour, slot swaps, imported item properties and Tidy drag data. With Node 24 run node --test ea5e-equipment/tests/* ea5e/tests/* on the freshly extracted bundle. Foundry itself has not been run.
+
+
+## Armour specialisations (0.3.0)
+Under Set bonuses choose **Browse armour feats**. Search all 20 by name, gear or rules. Character owners can buy the matching feat, remove it, or buy a second rank of Bastion. Remove rank II before removing Bastion. An inactive feat remains saved. To retrain at level-up, remove the old feat, equip the new configuration and buy its feat. Costs, retraining eligibility, limited uses, wards and combat effects are adjudicated manually. The selection is stored in actor flags, with no sheet item or GM approval needed.
+
+Iron Guard defaults to improved block. Toggle defence mode to use monk or barbarian Unarmoured Defence while wearing one proficient Heavy piece. Keep the piece’s AC. Shields still suppress monk defence. Barbarians can use a shield. It does not unlock extra set bonuses. Class AC syncs on mode and manager gear changes. Use Apply AC & sync after changes outside the manager. The old shield restriction on unarmoured set bonuses remains in place.

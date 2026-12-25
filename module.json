@@ -1,7 +1,7 @@
 {
   "id": "ea5e-equipment",
   "title": "EA5E \u2022 Equipment Manager",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Layered equipment, armour sets and attunement for EA5E.",
   "compatibility": {
     "minimum": "14"
@@ -37,3 +37,4 @@
   "manifest": "https://raw.githubusercontent.com/Voridien/ea5e-equipment/main/module.json",
   "download": "https://github.com/Voridien/ea5e-equipment/archive/refs/heads/main.zip"
 }
+
