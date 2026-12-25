@@ -46,7 +46,7 @@ async function edit(x){
  await x.i.update(patch);return true;
 }
 async function split(a,x){
- if(!game.user.isGM||x.kind!=="full")return;
+ if(!a.isOwner||x.kind!=="full")return;
  if(a.items.some(i=>flags(i).origin===x.id))throw Error("Pieces already exist.");
  if(x.equipped||x.attuned)throw Error("Unequip and unlink the suit first.");
  const f=await prompt("Create three pieces",`<p>Keep the original. Copies inherit artwork and EA5E properties. Native effects, activities and value are not duplicated.</p>
@@ -143,7 +143,7 @@ class Wardrobe extends foundry.applications.api.ApplicationV2{
     for(const b of list.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.item===x?.id));
     detail.innerHTML=x?`<strong>${esc(x.name)}</strong><small>${esc(x.category)} ${esc(label(x.kind))} · ${status(x)||"No attunement"} ${x.two?"· Two hands":""}</small>
     ${x.category?`<small>Suit AC ${x.base} + ${x.magic} · STR ${x.str||"—"} ${x.stealth?"· Stealth disadvantage":""}</small>`:""}
-    <div>${btn("view","Inspect")}${btn("edit","Slot & traits")}${x.equipped?btn("off","Unequip"):""}${x.pool!=="none"?btn("link",x.attuned?"Unlink":"Attune"):""}${game.user.isGM&&x.kind==="full"?btn("split","Split suit"):""}</div>`:"";
+    <div>${btn("view","Inspect")}${btn("edit","Slot & traits")}${x.equipped?btn("off","Unequip"):""}${x.pool!=="none"?btn("link",x.attuned?"Unlink":"Attune"):""}${a.isOwner&&x.kind==="full"?btn("split","Split suit"):""}</div>`:"";
     if(x&&!x.equipped){
       const dest=slots.find(b=>accepts(x,b.dataset.slot)&&!v.slots[b.dataset.slot])??slots.find(b=>accepts(x,b.dataset.slot));
       if(dest)compare(x,dest.dataset.slot);
