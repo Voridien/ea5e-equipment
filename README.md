@@ -1,4 +1,4 @@
-# EA5E Equipment Manager 0.3.0
+# EA5E Equipment Manager 0.3.1
 
 Install via Foundry Setup using [module.json](https://raw.githubusercontent.com/Voridien/ea5e-equipment/main/module.json). Back up your world before updating.
 
@@ -18,3 +18,6 @@ Open the shirt icon in token controls, Homebrew Menu → Equipment & AC, or game
 Under Set bonuses choose **Browse armour feats**. Search all 20 by name, gear or rules. Character owners can buy the matching feat, remove it, or buy a second rank of Bastion. Remove rank II before removing Bastion. An inactive feat remains saved. To retrain at level-up, remove the old feat, equip the new configuration and buy its feat. Costs, retraining eligibility, limited uses, wards and combat effects are adjudicated manually. The selection is stored in actor flags, with no sheet item or GM approval needed.
 
 Iron Guard defaults to improved block. Toggle defence mode to use monk or barbarian Unarmoured Defence while wearing one proficient Heavy piece. Keep the piece’s AC. Shields still suppress monk defence. Barbarians can use a shield. It does not unlock extra set bonuses. Class AC syncs on mode and manager gear changes. Use Apply AC & sync after changes outside the manager. The old shield restriction on unarmoured set bonuses remains in place.
+
+### Passive bonuses (0.3.1)
+Living Fortress and Elusive give +2 general AC. Pugilist, Combat Acrobat, Free Runner, Duelist’s Guard and Opportunist give +1 general AC. Called-shot AC is unchanged. Stalwart Recovery adds 5 ft walking speed through a managed actor effect. Use **Apply AC & sync** once for existing selections after updating, and after gear edits outside the manager. Remove the feat before disabling the module to clear its synced bonus.

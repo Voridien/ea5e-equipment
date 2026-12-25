@@ -90,6 +90,11 @@ export function report(a,items,sets=tiers,legacy=false){
  for(const k of pieces)local[k]=base+Math.floor(parts[k]*(k==="chest"?2:4));
  local.arms=local.chest;
  const effects=[];
+ const feat=specialisation.active ? specialisation.owned : null;
+ const featAC=feat?.ac??0;
+ const featWalk=feat?.walk??0;
+ if(featAC)effects.push(feat.name+" · +"+featAC+" general AC");
+ if(featWalk)effects.push(feat.name+" · +"+featWalk+" ft walking speed");
  for(const [cat,n] of Object.entries(counts)){
    if(cat==="unarmoured"&&shields.length){if(n)warnings.push("Shield suppresses unarmoured perks.");continue;}
    effects.push(...sets[cat].slice(0,n));
@@ -102,6 +107,6 @@ export function report(a,items,sets=tiers,legacy=false){
  }
  const usage=["standard","legendary"].map(pool=>items.filter(x=>x.pool===pool&&x.attuned).length);
  if(usage.some(n=>n>3))warnings.push("Attunement capacity exceeded.");
- return {...extra,specialisation,block,points,counts,local,parts,slots,conflicts,effects,warnings,usage,total:base+Math.floor(points)};
+ return {...extra,specialisation,featAC,featWalk,block,points,counts,local,parts,slots,conflicts,effects,warnings,usage,total:base+Math.floor(points)+featAC};
 }
 

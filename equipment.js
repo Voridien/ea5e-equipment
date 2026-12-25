@@ -22,11 +22,28 @@ const prompt=(title,html,ok="Save")=>foundry.applications.api.DialogV2.prompt({
 const icon=x=>`<img src="${esc(x.img)}" alt="" draggable="false">`;
 const status=x=>x.pool==="none"?"":title(x.pool)+(x.attuned?" ◆":" ◇");
 const wearKey=x=>"equipped" in x.i.system?"system.equipped":"flags."+ID+".worn";
+// Keep the walking bonus separate from the actor's permanent walking speed.
+async function syncWalk(a,v){
+ const managed=Array.from(a.effects??[]).filter(e=>e.flags?.[ID]?.stalwartWalk);
+ const keep=v.featWalk ? managed.shift() : null;
+ if(managed.length)await a.deleteEmbeddedDocuments("ActiveEffect",managed.map(e=>e.id));
+ if(!v.featWalk)return;
+ if(keep){
+   if(keep.disabled)await keep.update({disabled:false});
+   return;
+ }
+ await a.createEmbeddedDocuments("ActiveEffect",[{
+   name:"Stalwart Recovery · Walking speed",img:"icons/svg/wingfoot.svg",
+   flags:{[ID]:{stalwartWalk:true}},
+   system:{changes:[{key:"system.attributes.movement.walk",type:"add",value:String(v.featWalk),priority:20}]}
+ }]);
+}
 async function sync(a){
  if(a.type!=="character")return;
  const v=report(a,inventory(a),sets());
  if(v.conflicts.length)throw Error("Resolve slot conflicts before syncing AC.");
  await a.update(acUpdate(a,v));
+ await syncWalk(a,v);
 }
 async function edit(x){
  const v=await prompt(x.name,`<label>Slot<select name="kind">${opt(["full",...pieces,"hand",...Object.keys(labels).slice(5),"ring","misc"],x.kind)}</select></label>
@@ -145,11 +162,12 @@ function browser(root,a,v,app){
      const next=change(a,live.specialisation,op,b.closest("article").dataset.key);
      const patch={["flags."+ID+".specialisation"]:next};
      if(!next){delete patch["flags."+ID+".specialisation"];patch["flags."+ID+".-=specialisation"]=null;}
-     if(!live.conflicts.length && (s.owned?.key==="UUH"||next?.key==="UUH")){
+     if(!live.conflicts.length && (live.featAC || live.specialisation.owned?.key==="UUH" || next?.key==="UUH" || live.specialisation.match?.ac)){
        const preview={type:a.type,system:a.system,items:a.items,flags:{[ID]:{specialisation:next}}};
        Object.assign(patch,acUpdate(a,report(preview,inventory(a),sets())));
      }
      await a.update(patch);
+     await syncWalk(a,report(a,inventory(a),sets()));
    }catch(err){ui.notifications.error(err.message);}
    finally{app.busy=false;app.render();}
  };
@@ -157,7 +175,7 @@ function browser(root,a,v,app){
 }
 
 function summary(r,npc){
- return `<div class="eq-score"><strong>${r.total}</strong><div>${npc?"Statblock AC":`Flat armour class<small>8 base · ${r.points} armour · ${r.block} shield<br>${r.skills.length} skills · ${r.extra} class</small>`}</div></div>
+ return `<div class="eq-score"><strong>${r.total}</strong><div>${npc?"Statblock AC":`Flat armour class<small>8 base · ${r.points} armour · ${r.block} shield<br>${r.skills.length} skills · ${r.extra} class${r.featAC?" · "+r.featAC+" feat":""}</small>`}</div></div>
  <small>${r.skills.map(esc).join(" · ")}</small>
  <h4>Attunement</h4><div>Standard ◆ ${r.usage[0]}/3　<span>Legendary ◆ ${r.usage[1]}/3</span></div>
  <h4>Set bonuses</h4>${npc?"":btn("browse","Browse armour feats")}<br>${Object.entries(r.counts).filter(([,n])=>n).map(([k,n])=>`<b>${title(k)} ${n}/3</b>`).join(" · ")}

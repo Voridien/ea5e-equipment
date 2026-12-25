@@ -63,7 +63,9 @@ export const feats = [
     "name": "Living Fortress",
     "freq": "Passive",
     "gear": "2 Heavy, 1 Unarmoured",
+    "ac": 2,
     "rules": [
+      "+2 general AC. Does not increase local AC against called shots.",
       "Count as one size larger when determining whether you can grapple or shove a creature, or another creature can grapple, shove or forcibly move you. Your actual size and reach remain unchanged."
     ]
   },
@@ -91,7 +93,9 @@ export const feats = [
     "name": "Combat Acrobat",
     "freq": "Reaction • Once per long rest",
     "gear": "2 Medium, 1 Unarmoured",
+    "ac": 1,
     "rules": [
+      "+1 general AC. Does not increase local AC against called shots.",
       "When an effect calls for a Dexterity saving throw, you may use your reaction before rolling the save. Make an Acrobatics check against the effect’s DC. Move up to 10 feet on a success or 5 feet on a failure, without provoking opportunity attacks.",
       "If you leave the area entirely, the effect does not affect you. Otherwise, make the saving throw as normal."
     ]
@@ -121,7 +125,9 @@ export const feats = [
     "name": "Free Runner",
     "freq": "PB uses per long rest • Passive jump",
     "gear": "2 Light, 1 Unarmoured",
+    "ac": 1,
     "rules": [
+      "+1 general AC. Does not increase local AC against called shots.",
       "As part of your movement, you may activate this feature without spending an action. Until the end of your turn, you can move along walls and across liquids using your walking speed without falling. This grants no extra movement or ceiling travel. You fall if unsupported at turn’s end.",
       "You always need only 5 feet of movement to make a running jump, even when out of uses."
     ]
@@ -141,7 +147,9 @@ export const feats = [
     "name": "Pugilist",
     "freq": "Grapple • Reaction",
     "gear": "2 Unarmoured, 1 Medium",
+    "ac": 1,
     "rules": [
+      "+1 general AC. Does not increase local AC against called shots.",
       "You have advantage on checks to escape a grapple. Whenever you escape one, you may immediately attempt to Shove the grappler without spending an action.",
       "Once on each of your turns, when you successfully grapple a hostile creature, you may immediately make one unarmed strike against it without spending an action.",
       "Once per grapple, when that creature attempts to escape, you may use your reaction to impose disadvantage on that attempt."
@@ -152,7 +160,9 @@ export const feats = [
     "name": "Elusive",
     "freq": "Reaction • Twice per long rest",
     "gear": "2 Unarmoured, 1 Light",
+    "ac": 2,
     "rules": [
+      "+2 general AC. Does not increase local AC against called shots.",
       "When a creature misses you with a melee attack, you may use your reaction to move up to 10 feet. This movement does not provoke opportunity attacks from that creature."
     ]
   },
@@ -171,7 +181,9 @@ export const feats = [
     "name": "Stalwart Recovery",
     "freq": "Reaction • PB uses per long rest",
     "gear": "1 Heavy, 1 Medium, 1 Unarmoured",
+    "walk": 5,
     "rules": [
+      "+5 ft walking speed.",
       "After you are knocked prone or forcibly moved against your will, you may use your reaction to roll one of your Hit Dice without expending it. Gain temporary hit points equal to the result.",
       "You may then stand from prone at no movement cost and move up to 10 feet without provoking opportunity attacks. This movement cannot exceed your speed and is unavailable if your speed is 0."
     ]
@@ -181,7 +193,9 @@ export const feats = [
     "name": "Duelist’s Guard",
     "freq": "Reaction",
     "gear": "1 Heavy, 1 Light, 1 Unarmoured",
+    "ac": 1,
     "rules": [
+      "+1 general AC. Does not increase local AC against called shots.",
       "When a creature misses you with a melee attack by 5 or more, you may use your reaction to gain advantage on your next melee attack against it before the end of your next turn. Lower the critical hit threshold for that attack by 1."
     ]
   },
@@ -190,7 +204,9 @@ export const feats = [
     "name": "Opportunist",
     "freq": "Reaction • Once per combat",
     "gear": "1 Medium, 1 Light, 1 Unarmoured",
+    "ac": 1,
     "rules": [
+      "+1 general AC. Does not increase local AC against called shots.",
       "When a hostile creature within 30 feet of you falls prone, falls unconscious, dies or is forcibly moved, you may use your reaction to move up to half your walking speed. This movement does not provoke opportunity attacks from the triggering creature."
     ]
   }
